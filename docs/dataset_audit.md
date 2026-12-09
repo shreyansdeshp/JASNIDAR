@@ -1,0 +1,91 @@
+# Dataset audit (10 Dec 2026)
+
+Every image's true size was read from its file header and every label was parsed in the dataset's own format
+(`data_prep/audit_datasets.py`; raw numbers in `test_runs/audit/audit.json`). Raw datasets and the test set were
+scanned completely; the large tiled folders were sampled (1,000-1,500 tiles per split) for person sizes, while the
+leak check used every file name.
+
+## Resolutions (exact)
+
+| Dataset | Images | Resolution |
+|---|---|---|
+| VisDrone train (raw) | 6,471 | 11 sizes: 1400x1050 (2,498), 1400x788 (1,299), 2000x1500 (772), 1360x765 (743), 1916x1078 (537), 1920x1080 (339), 960x540 (250), 1398x1048 (30), 1344x756, 1389x1042, 480x360 (1 each) |
+| VisDrone val (raw) | 548 | 1360x765 (408), 960x540 (121), 1920x1080 (19) |
+| HERIDAL (raw, Roboflow "v2 yolo_non_412", no resize) | 1,546 | 4000x3000, all |
+| SARD (Kaggle = Roboflow "Sard v17 TILES_3x3") | 4,041 train + 1,115 valid + 570 test | 640x640, all: 640x360 tiles of the original frames, **stretched** |
+| UAV-SAR test | 300 | 1920x1080, all (filmed in 4K) |
+| visdrone_tiled (current training) | 27,795 train / 2,546 val | 640x640, plus 640x540 from 960x540 frames |
+| heridal_val15 (current training) | 3,434 train / 636 val | 640x640 |
+| sard (current training) | 4,041 train / 570 val | 640x640 (stretched) |
+
+## People: size and shape
+
+| Dataset | People | Height mean / p10 / p50 / p90 (px) | Width p50 | Height:width p50 |
+|---|---|---|---|---|
+| VisDrone train (raw) | 106,396 | 29 / 11 / 24 / 54 | 13 | 1.95 |
+| VisDrone val (raw) | 13,969 | 28 / 12 / 25 / 47 | 12 | 2.20 |
+| HERIDAL (raw) | 2,892 | 65 / 39 / 60 / 94 | 60 | 1.00 (straight-down view) |
+| SARD train (as downloaded) | 5,229 | 95 / 43 / 82 / 160 | 36 | 2.41 (stretched) |
+| SARD un-stretched | same | - / 24 / 46 / 90 | 36 | 1.35 |
+| UAV-SAR test | 663 | 67 / 34 / 56 / 113 | 37 | 1.46 |
+
+VisDrone median person height by original size (train): 1400x788 17 px, 960x540 20, 1400x1050 23, 1916x1078 23,
+1920x1080 27, 1360x765 28, 1389x1042 32, 1398x1048 34, 2000x1500 36.
+
+## Flags
+
+1. **SARD is stretched.** Roboflow cut each frame into 3x3 tiles of 640x360 and resized them to 640x640 with
+   "Stretch". People are 1.78x too tall (height:width 2.39; 1.35 after un-stretching, close to the test set's 1.46).
+   Part of the stage-3 drop is explained by this. Fix: `data_prep/fix_sard.py`.
+2. **SARD splits leak and one folder is unusable.** The current `sard/val` is Roboflow's test folder: 194 of its 197
+   frames have a training frame within 2 frame numbers. Roboflow's `valid` folder (1,115 images) has no labels at all.
+   30% of SARD boxes touch a tile edge (people cut by the 3x3 tiling). Fix: pool train + test, re-split by blocks of
+   50 frames (`fix_sard.py`).
+3. **HERIDAL splits leak.** `heridal_val15/val`: 147 of 151 source frames have a training frame within 2 numbers;
+   the older `heridal/val`: 91 of 94. Fix: re-tile with `--group-regex` (bursts of 20 together).
+4. **VisDrone people are small, and the size depends on the frame size.** Median 24 px against 56 px on the test set;
+   22% of boxes (22,952) are under 8 px wide or tall. Fix: `data_prep/prep_visdrone.py` scales each size group to a
+   median near 48 px (factor 1.33-2.0) and greys out people still under 8 px (3.5% after scaling).
+5. **VisDrone ignored regions hide unlabelled people.** 8,813 ignored regions in train, 1,378 in val, left visible in
+   the current tiles. Fix: greyed out by `prep_visdrone.py`.
+6. **Half-visible people are labelled.** Current tiles keep boxes with only 40% inside the tile: 23-27% of HERIDAL tile
+   boxes and about 7% of VisDrone tile boxes touch a tile edge. Fix: `tile_dataset.py --min-vis 0.7 --grey-dropped`
+   (the cut-off parts that are not labelled are greyed out).
+7. **Few negatives, and none from empty frames.** 36% of HERIDAL frames (561) contain nobody, but the tiler only keeps
+   empty tiles from frames that have people. Fix: `--empty-ratio 0.5` (about 33% empty tiles) and
+   `--empty-image-tiles 2` (hard negatives from empty frames).
+8. **VisDrone labelling conventions (cannot be fixed by script).** Riders on bicycles and motorbikes are labelled as the
+   vehicle, not as people; some people cut by the frame edge have no label. Minor for our scenes.
+9. **VisDrone val shares 24 frame-name prefixes with train.** No near-copies were found (0 within 2 frame numbers);
+   probably the naming scheme, but check before using VisDrone val to choose checkpoints.
+10. **Label files are otherwise clean.** No malformed lines, out-of-range boxes or wrong class ids in any YOLO set;
+    HERIDAL's CSV sizes match the images.
+
+## Size matching (target: median about 45-60 px, inside the 30-80 px band)
+
+| Source | Now (median) | After fix | How |
+|---|---|---|---|
+| VisDrone | 24 px | 44 px (p10 20, p90 94) | Per-size factor 1.33-2.0 (`prep_visdrone.py`), cap 2.0 |
+| HERIDAL | 60 px | 60 px | Unchanged (scale 1.0) |
+| SARD | 82 px, stretched | 46 px, true shape | Resize tiles to 640x360 (`fix_sard.py`) |
+| UAV-SAR test | 56 px (30 m: 39-53) | - | Reference |
+
+Ultralytics' scale augmentation (+-50%) covers the remaining spread. The 2x cap keeps upscaled VisDrone frames from
+getting too soft; the cost is a softer image than a real 4K frame and about 4x more tiles for the upscaled groups
+(the mix lists sample a fixed number of tiles, so training time does not grow).
+
+## Commands to rebuild the training data
+
+```bash
+python data_prep/fix_sard.py                                  # -> datasets/sard_fixed (resumable)
+python data_prep/prep_visdrone.py --split train               # -> datasets/visdrone_sized (resumable)
+python data_prep/prep_visdrone.py --split val
+python data_prep/tile_dataset.py --images datasets/visdrone_sized/images/train --labels datasets/visdrone_sized/labels/train \
+    --dst datasets/visdrone_tiled_v2 --force-split train --min-vis 0.7 --grey-dropped --empty-ratio 0.5
+python data_prep/tile_dataset.py --images datasets/visdrone_sized/images/val --labels datasets/visdrone_sized/labels/val \
+    --dst datasets/visdrone_tiled_v2 --force-split val --min-vis 0.7 --grey-dropped --empty-ratio 0.5
+python data_prep/tile_dataset.py --images datasets/raw/heridal/heridal/train --labels datasets/heridal_labels/train \
+    --dst datasets/heridal_v2 --val-frac 0.15 --group-regex "([A-Za-z]+)_(\d+)_JPG" --group-block 20 \
+    --min-vis 0.7 --grey-dropped --empty-ratio 0.5 --empty-image-tiles 2
+python data_prep/audit_datasets.py --budget 150               # then re-audit the new folders
+```
