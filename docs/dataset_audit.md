@@ -65,14 +65,45 @@ VisDrone median person height by original size (train): 1400x788 17 px, 960x540 
 
 | Source | Now (median) | After fix | How |
 |---|---|---|---|
-| VisDrone | 24 px | 44 px (p10 20, p90 94) | Per-size factor 1.33-2.0 (`prep_visdrone.py`), cap 2.0 |
-| HERIDAL | 60 px | 60 px | Unchanged (scale 1.0) |
-| SARD | 82 px, stretched | 46 px, true shape | Resize tiles to 640x360 (`fix_sard.py`) |
+| VisDrone | 24 px | 46 px train / 48 px val in the tiles (measured; p10 22-24, p90 87-94). `prep_visdrone.py` itself reports 44 / 46 px | Per-size factor 1.33-2.0 (`prep_visdrone.py`), cap 2.0 |
+| HERIDAL | 60 px | 59 px train / 60 px val (measured) | Unchanged (scale 1.0) |
+| SARD | 82 px, stretched | 45 px train / 61 px val (measured), true shape | Resize tiles to 640x360 (`fix_sard.py`) |
 | UAV-SAR test | 56 px (30 m: 39-53) | - | Reference |
+| Okutama test | - | 113 px median at 4K (p10 73, p90 163) | Above the 30-80 px band: needs the `--width` resolution sweep, not full-width inference |
 
 Ultralytics' scale augmentation (+-50%) covers the remaining spread. The 2x cap keeps upscaled VisDrone frames from
 getting too soft; the cost is a softer image than a real 4K frame and about 4x more tiles for the upscaled groups
 (the mix lists sample a fixed number of tiles, so training time does not grow).
+
+## Measured after the rebuild (10 Dec)
+
+All rebuilt sets were audited with `data_prep/audit_datasets.py` (large tile sets sampled at 1,500 tiles per split;
+`sard_fixed`, `heridal_v2` val and `okutama_test` scanned completely). Raw numbers: `test_runs/audit/audit.json`.
+
+| Dataset | Split | Tiles with people + empty | Median person height (p10 / p90 px) | Leak check |
+|---|---|---|---|---|
+| visdrone_sized (prep summary) | train / val | 6,089 / 538 frames (382 / 10 empty frames skipped) | 44 / 46 px | - |
+| visdrone_tiled_v2 | train | 39,487 + 17,860 | 46 px (22 / 94) | - |
+| visdrone_tiled_v2 | val | 4,243 + 1,499 | 48 px (24 / 87) | 0 near-copies; min gap 100 frames |
+| heridal_v2 | train | 2,959 + 2,513 | 59 px (38 / 93) | - |
+| heridal_v2 | val | 404 + 295 | 60 px (43 / 87) | 0 shared 20-frame blocks |
+| sard_fixed | train | 4,143 tiles, 587 empty | 45 px (24 / 88) | - |
+| sard_fixed | val | 468 tiles, 68 empty | 61 px (25 / 96) | 0 shared 50-frame blocks |
+| okutama_test | test | 578 frames (99 empty), 2,827 people | 113 px (73 / 163) | - |
+
+The VisDrone 44 px figure in the first version of this table was a prediction; the measured tile medians are 46 / 48 px.
+561 of 1,546 HERIDAL images had no label file (treated as no people). `prep_visdrone.py` greyed 2,448 tiny people and
+5,145 ignored regions in train (514 and 1,377 in val). The tiler greyed 24,118 (train) and 3,308 (val) partial or tiny
+VisDrone people, and 451 in HERIDAL.
+
+Remaining issues:
+- **Adjacent frames across block edges.** The group-block splits never share a block, but a val block can sit right next to
+  a train block. In `heridal_v2` val, 31 of 175 source frames are within 2 frame numbers of a train frame (min gap 1); in
+  `sard_fixed` val, 10 of 153 (min gap 1). These are listed in `data_prep/val_exclude.txt` (excluded when the mix is built).
+- **SARD cut boxes.** 1,596 of 5,385 train boxes (30%) still touch a tile edge.
+- **SARD val median** is 61 px against 45 px in train (468 tiles); a mild mismatch.
+- **VisDrone box counts.** `prep_visdrone.py` reports 66,704 people in train, while the tiler reports 102,689 boxes in
+  for the same frames; not reconciled (the tiler may count boxes that prep greyed out).
 
 ## Commands to rebuild the training data
 

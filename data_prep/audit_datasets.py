@@ -15,6 +15,10 @@ Datasets and formats (paths relative to datasets/):
     heridal_val15    heridal_val15/...                                YOLO tiles (15% val, used in s2)
     sard             sard/...                                         YOLO (used in s3)
     uavsar_test      uavsar_test/{images,labels}/test                 YOLO (test set)
+    visdrone_tiled_v2 visdrone_tiled_v2/...                           YOLO tiles (size-matched, official split)
+    heridal_v2       heridal_v2/...                                   YOLO tiles (group-block split, 20 frames/block)
+    sard_fixed       sard_fixed/...                                   YOLO 640x360 (un-stretched, 50-frame block split)
+    okutama_test     okutama_test/{images,labels}/test                YOLO (4K frames, test set only)
 
 Usage (from the repo root; repeat the first line until it prints "all datasets complete"):
     python data_prep/audit_datasets.py --budget 150
@@ -36,7 +40,10 @@ DS = ROOT / "datasets"
 IMG_EXT = (".jpg", ".jpeg", ".png")
 TINY = 8  # px: a box narrower or shorter than this is flagged as tiny
 # large derived tile sets: person sizes from a fixed random sample per split; the leak check still uses every name
-SAMPLE = {"visdrone_tiled": 1500, "heridal": 1000, "heridal_val15": 1500, "visdrone": 1000, "sard": 1500}
+SAMPLE = {"visdrone_tiled": 1500, "heridal": 1000, "heridal_val15": 1500, "visdrone": 1000, "sard": 1500,
+          "visdrone_tiled_v2": 1500, "heridal_v2": 1500}
+# datasets split by blocks of consecutive frame numbers: (group, number // block) must never appear in both splits
+BLOCK = {"heridal_v2": 20, "sard_fixed": 50}
 
 
 # ---------- image size from the header ----------
@@ -84,8 +91,10 @@ def datasets():
             {"split": s, "images": DS / "raw" / "sard" / "search-and-rescue" / s / "images",
              "labels": DS / "raw" / "sard" / "search-and-rescue" / s / "labels"} for s in ("train", "valid", "test")]},
         "uavsar_test": {"kind": "yolo", "splits": [yolo_split(DS / "uavsar_test", "test")]},
+        "okutama_test": {"kind": "yolo", "splits": [yolo_split(DS / "okutama_test", "test")]},
     }
-    for name in ("visdrone", "visdrone_tiled", "heridal", "heridal_val15", "sard"):
+    for name in ("visdrone", "visdrone_tiled", "heridal", "heridal_val15", "sard",
+                 "visdrone_tiled_v2", "heridal_v2", "sard_fixed"):
         out[name] = {"kind": "yolo", "splits": [yolo_split(DS / name, s) for s in ("train", "val")]}
     return out
 
@@ -287,6 +296,7 @@ def summarise(name, recs, names=None):
     if "train" in splits and held:
         train_keys = defaultdict(set)
         train_src = set()
+        blk = BLOCK.get(name)
         all_names = {sp: (names or {}).get(sp) or [r["img"] for r in by_split[sp]] for sp in splits}
         for img in all_names["train"]:
             k = source_key(name, img)
@@ -297,13 +307,24 @@ def summarise(name, recs, names=None):
         for s in held:
             srcs = {Path(img).stem.split(".rf.")[0].rsplit("_x", 1)[0] for img in all_names[s]}
             near = 0
+            shared_blocks = set()
+            min_gap = None
             for src in srcs:
                 k = source_key(name, src + ".jpg")
                 if k and any(abs(k[1] - t) <= 2 for t in train_keys[k[0]]):
                     near += 1
+                if k and train_keys[k[0]]:
+                    g = min(abs(k[1] - t) for t in train_keys[k[0]])
+                    min_gap = g if min_gap is None else min(min_gap, g)
+                    if blk and any(t // blk == k[1] // blk for t in train_keys[k[0]]):
+                        shared_blocks.add((k[0], k[1] // blk))
             out["splits"][s]["source_frames"] = len(srcs)
             out["splits"][s]["same_source_in_train"] = len(srcs & train_src)
             out["splits"][s]["near_copy_in_train"] = near
+            out["splits"][s]["min_frame_gap_to_train"] = min_gap
+            if blk:
+                out["splits"][s]["frame_block_size"] = blk
+                out["splits"][s]["shared_frame_blocks_with_train"] = len(shared_blocks)
             if name.startswith("visdrone"):
                 seq = lambda src: src.split("_")[0]
                 out["splits"][s]["sequences_shared_with_train"] = len({seq(x) for x in srcs} & {seq(x) for x in train_src})
@@ -339,6 +360,8 @@ def report():
             h = s["height_px"]
             issues = ", ".join(f"{k} {v}" for k, v in s["label_issues"].items()) or "-"
             leak = f"; near-copy in train {s['near_copy_in_train']}/{s['source_frames']}" if "near_copy_in_train" in s else ""
+            if "shared_frame_blocks_with_train" in s:
+                leak += f"; shared {s['frame_block_size']}-frame blocks {s['shared_frame_blocks_with_train']}, min gap {s['min_frame_gap_to_train']}"
             lines.append(f"| {name}{'' if r['complete'] else ' (partial)'} | {split} | {s['images']}{total} | {sizes} | {s['people']} | {s['empty_images']} | "
                          f"{h['mean']} / {h['p10']} / {h['p50']} / {h['p90']} | {s['width_px']['p50']} | {s['height_to_width_p50']} | "
                          f"{s['tiny_boxes']} | {issues}{leak} |")

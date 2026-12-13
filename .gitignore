@@ -29,3 +29,6 @@ kaggle.json
 # OS and editor
 .DS_Store
 .vscode/
+
+# Audit scan cache (large, regenerable)
+test_runs/audit/cache/
