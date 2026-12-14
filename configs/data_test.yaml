@@ -1,7 +1,7 @@
-# Fixed test set. Never trained on. Same for every stage.
-path: datasets/test
-train: images
-val: images
-test: images
+# Fixed test set (UAV-SAR, 300 frames). Never trained on. Evaluation only: there is no train split.
+path: datasets/uavsar_test
+train: images/test
+val: images/test
+test: images/test
 names:
   0: person
