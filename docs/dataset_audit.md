@@ -105,6 +105,20 @@ Remaining issues:
 - **VisDrone box counts.** `prep_visdrone.py` reports 66,704 people in train, while the tiler reports 102,689 boxes in
   for the same frames; not reconciled (the tiler may count boxes that prep greyed out).
 
+## Training mix (`data_prep/build_mix.py`, seed 0, `datasets/mix_v1`)
+
+| Source | Quota | Train tiles | Share | Empty % | Median person px | Val tiles |
+|---|---|---|---|---|---|---|
+| VisDrone (vd_) | 8,250 | 8,250 | 56.3% | 35.0% | 42 | 2,000 (random sample of 5,742, same 26.1% empty share) |
+| HERIDAL (hd_) | 4,500 | 4,142 | 28.3% | 38.0% | 58 | 601 (98 excluded) |
+| SARD (sd_) | 2,250 | 2,250 | 15.4% | 26.1% | 48 | 442 (26 excluded) |
+| Total | 15,000 | 14,642 | | 34.5% | | 3,043 |
+
+HERIDAL is 358 tiles short (only 2,959 people tiles exist and at most 8 tiles come from one source image); tiles are
+never repeated to reach the exact 55/30/15. `--max-per-source 12` would give HERIDAL 4,326 (29.2%) and a total of
+14,826, but the default of 8 was kept. Val excludes the 124 near-copy tiles in `data_prep/val_exclude.txt` (41 source
+frames). Okutama frames kept by `--size-band 40 60` (labelled heights scaled to 1920 px wide): 193 of 578; at 30-80: 394.
+
 ## Commands to rebuild the training data
 
 ```bash

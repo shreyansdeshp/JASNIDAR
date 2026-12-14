@@ -36,6 +36,10 @@ Usage (from the repo root):
     python testing/sahi_eval.py --weights <w> --crops 30
     python testing/sahi_eval.py --weights <w> --width 1280 --tag s1_sahi_w1280     # resolution sweep
     python testing/sahi_eval.py --weights <w> --data-dir datasets/okutama_test --val-max-frame 12
+    python testing/sahi_eval.py --weights <w> --data-dir datasets/okutama_test --size-band 40 60 --band-ref-width 1920
+        (main result = frames whose median person height is 40-60 px when scaled to 1920 px wide, with >= 2 people,
+        chosen once from the labels only, so every setting is scored on the same frames; the full set is printed
+        alongside; one row per video in both tables)
 
 Writes <out>/<tag>.dets.json (raw detections), <out>/<tag>.json (scores) and prints a table.
 The class filter keeps only class 0 (person), so COCO weights, which have 80 classes, can be scored too.
@@ -364,8 +368,57 @@ def operating(per, imgs, thr):
     return out, examples
 
 
+def size_band_frames(gt, width, band, band_top=0.0):
+    """Frames whose median labelled person height, in pixels of a frame resized to `width`, lies in
+    [band[0], band[1]] and that hold at least 2 people. Uses labels only, never model output."""
+    kept = []
+    for img, g in gt.items():
+        w, h = g["size"]
+        k = (width / w) if width else 1.0
+        hs = [(b[3] - b[1]) * k for b in g["boxes"] if in_band(b, h, band_top)]
+        if len(hs) >= 2 and band[0] <= statistics.median(hs) <= band[1]:
+            kept.append(img)
+    return kept
+
+
 def score(gt, frames, a, info):
-    """info: name, mode, weights, settings (from the run or the saved file). Returns the result dict."""
+    """info: name, mode, weights, settings (from the run or the saved file). Returns the result dict.
+    With --size-band the main result covers only the frames inside the band; the whole set is kept under
+    result["full_set"] and the band bookkeeping under result["size_band"]."""
+    band = getattr(a, "size_band", None)
+    if not band:
+        return score_core(gt, frames, a, info)
+    # The frames are chosen ONCE, from the labels, at the reference width (--band-ref-width), so every setting of a
+    # run (plain, SAHI, any --width) is scored on the same frames.
+    width = getattr(a, "band_ref_width", 1920)
+    kept = size_band_frames(gt, width, band, a.band_top)
+    if not kept:
+        # e.g. Okutama at its native 3840 px has no frame in 40-60 px. Do not abort a multi-setting run:
+        # report the full set and say so (frames_kept = 0).
+        print(f"WARNING: --size-band {band[0]:g} {band[1]:g}: no frame has a median person height in that band "
+              f"(with at least 2 people) at the reference width {width}; scoring the full set.",
+              flush=True)
+        res, per, examples, thr = score_core(gt, frames, a, info)
+        res["size_band"] = {"min_px": band[0], "max_px": band[1], "ref_width": width, "frames_kept": 0,
+                            "frames_total": len(gt), "people_kept": 0, "kept_per_video": {},
+                            "note": "no frames in band; every number in this result is the full set"}
+        res["full_set"] = {k: res[k] for k in ("frames", "scoring", "ms_per_frame", "groups", "operating")}
+        return res, per, examples, thr
+    res, per, examples, thr = score_core({i: gt[i] for i in kept}, frames, a, info)
+    full = score_core(gt, frames, a, info)[0]
+    per_video = defaultdict(lambda: [0, 0])
+    for i in gt:
+        per_video[condition(i)][1] += 1
+    for i in kept:
+        per_video[condition(i)][0] += 1
+    res["size_band"] = {"min_px": band[0], "max_px": band[1], "ref_width": width, "frames_kept": len(kept),
+                        "frames_total": len(gt), "people_kept": sum(len(gt[i]["boxes"]) for i in kept),
+                        "kept_per_video": {c: {"kept": k, "total": t} for c, (k, t) in sorted(per_video.items())}}
+    res["full_set"] = {k: full[k] for k in ("frames", "scoring", "ms_per_frame", "groups", "operating")}
+    return res, per, examples, thr
+
+
+def score_core(gt, frames, a, info):
     per = prepare(gt, frames, a.band_top)
     imgs = sorted(per)
     val = [i for i in imgs if frame_no(i) <= a.val_max_frame]
@@ -443,6 +496,23 @@ def save_crops(examples, per, thr, path: Path, kind: str, n: int, cols: int = 6,
 
 # ---------- output ----------
 def print_table(res):
+    sb = res.get("size_band")
+    if sb and sb["frames_kept"] == 0:
+        print(f"\n#### NO FRAMES in the {sb['min_px']:g}-{sb['max_px']:g} px band: the table below is the FULL set")
+        print_one(res)
+        return
+    if sb:
+        print(f"\n#### MAIN RESULT: frames with median person height {sb['min_px']:g}-{sb['max_px']:g} px"
+              f" at reference width {sb['ref_width']} (>= 2 people): "
+              f"{sb['frames_kept']} of {sb['frames_total']} frames, {sb['people_kept']} people")
+        print("     frames kept per video: " + ", ".join(f"{c} {v['kept']}/{v['total']}" for c, v in sb["kept_per_video"].items()))
+    print_one(res)
+    if sb:
+        print("\n#### ALONGSIDE: the full set, no size filter")
+        print_one({**res, **res["full_set"], "size_band": None})
+
+
+def print_one(res):
     sc = res.get("scoring", {})
     print(f"\n{res['name']} [{res['mode']}]  weights: {res['weights']}  band_top={sc.get('band_top', 0)}")
     print(f"{'group':<10}{'frames':>7}{'people':>8}{'AP50':>8}{'AP30':>8}{'P@.25':>8}{'R@.25':>8}{'bestF1':>8}{'@conf':>7}")
@@ -513,6 +583,13 @@ def build_parser():
     ap.add_argument("--val-max-frame", type=int, default=25, help="frames 1..N of each clip choose the threshold")
     ap.add_argument("--recall-target", type=float, default=0.95)
     ap.add_argument("--band-top", type=float, default=0.0, help="ignore boxes whose bottom is in this top fraction")
+    ap.add_argument("--band-ref-width", type=int, default=1920,
+                    help="with --size-band: labelled person heights are scaled to this frame width (orig width -> "
+                         "this width) before the band test; the frame set is the same for every setting")
+    ap.add_argument("--size-band", type=float, nargs=2, metavar=("MIN", "MAX"), default=None,
+                    help="score only frames whose median labelled person height (px, scaled to --band-ref-width) is "
+                         "in [MIN, MAX] with at least 2 people; the full set is reported alongside. Labels only, "
+                         "never model output")
     ap.add_argument("--boot", type=int, default=500, help="bootstrap resamples for the AP50 interval")
     ap.add_argument("--crops", type=int, default=0, help="write grids of the N worst false alarms and misses")
     ap.add_argument("--out", type=Path, default=ROOT / "testing" / "results")
@@ -536,6 +613,8 @@ def main():
         stem = tag_of(a, name)
     if a.band_top > 0:
         stem += f"_band{a.band_top:g}"
+    if a.size_band:
+        stem += f"_size{a.size_band[0]:g}-{a.size_band[1]:g}"
     res, per, examples, thr = score(gt, frames, a, info)
     print_table(res)
     a.out.mkdir(parents=True, exist_ok=True)

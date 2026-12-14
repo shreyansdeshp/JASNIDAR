@@ -32,3 +32,7 @@ kaggle.json
 
 # Audit scan cache (large, regenerable)
 test_runs/audit/cache/
+
+# Zips for sending, evaluation outputs from the Mac
+to_send/
+mac_results/
