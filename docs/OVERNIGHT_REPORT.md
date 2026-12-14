@@ -115,3 +115,12 @@ The pack step does not include the per-tag `*_size40-60.json` files or crop PNGs
 2. Decide whether to rebuild with `--max-per-source 12`.
 3. Look at 20 random tiles of `datasets/mix_v1/images/train` by eye (the gate in the handoff doc asks for 100).
 4. Run the first real `--size-band 40 60` Okutama evaluation and read the "frames kept per video" line.
+
+## G. Commit and push
+
+`git status` showed no datasets, weights, videos, zips, `to_send/`, `runs/` or `mac_results/` (all git-ignored).
+Commits on `main`, pushed with a plain `git push origin main` (no force, no `--no-verify`; `git pull --rebase` found nothing to merge):
+
+1. `c80ccec` Add mix builder with val exclusion list (`build_mix.py`, `make_val_exclude.py`, `val_exclude.txt`)
+2. `fea7816` Size-band evaluation, mix model key, Mac pipeline, overnight report (`sahi_eval.py`, `day1_ablations.py`, `mac_pipeline.py`, notebook, `.gitignore`, `dataset_audit.md`, this file)
+3. A small follow-up commit adding this section.
