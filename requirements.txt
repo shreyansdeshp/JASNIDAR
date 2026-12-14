@@ -5,4 +5,7 @@ sahi
 opencv-python
 numpy
 pyyaml
-kaggle
+pandas
+notebook
+
+# Only data_prep/download_datasets.sh needs the Kaggle CLI: pip install kaggle

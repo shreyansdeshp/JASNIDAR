@@ -95,7 +95,11 @@ def row(model, setting, full, band, conds):
     cells += [fmt(band["groups"]["overall"]["AP50"]), fmt(g["overall"]["AP30"]),
              fmt(full["scoring"]["threshold"], 2), fmt(o["P"]), fmt(o["R"]), fmt(o["hit_R"]),
              fmt(full.get("ms_per_frame"), 0)]
-    cells += [fmt(g[c]["AP50"]) if c in g else "-" for c in conds]
+    def ap_ci(m):
+        c = m.get("AP50_CI95") or [None, None]
+        return f"{fmt(m['AP50'])} [{fmt(c[0], 2)}-{fmt(c[1], 2)}]"
+
+    cells += [ap_ci(g[c]) if c in g else "-" for c in conds]
     cells += [fmt(full["operating"][c]["R"]) if c in full["operating"] else "-" for c in conds]
     cells += ["/".join(str(fa.get(k, 0)) for k in ("duplicate", "fragment", "loose box", "background")),
               "/".join(str(mi.get(k, 0)) for k in ("low score", "loose box", "not found"))]
@@ -179,7 +183,7 @@ def main():
 def write_summary(lines, summary, conds, scoring, size_band=None):
     filt = ("| AP50 full set [95% CI] | frames kept " if size_band else "")
     head = ("| model | setting | AP50 [95% CI] " + filt + "| AP50 lower 2/3 | AP30 | thr | P | R | hit R | ms/frame | "
-            + " | ".join(f"AP50 {c}" for c in conds) + " | " + " | ".join(f"R {c}" for c in conds)
+            + " | ".join(f"AP50 {c} [95% CI]" for c in conds) + " | " + " | ".join(f"R {c}" for c in conds)
             + " | false alarms dup/frag/loose/bg | misses low/loose/none |")
     note = (f"thr: {scoring['split']} (highest threshold with recall >= {scoring['recall_target']}, else best F2). "
             "P, R, hit R, false alarms and misses are on the reported frames at that threshold. "

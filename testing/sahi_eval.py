@@ -433,7 +433,9 @@ def score_core(gt, frames, a, info):
     groups = {"overall": group_metrics(per, imgs)}
     groups["overall"]["AP50_CI95"] = ap_interval(per, imgs, a.boot)
     for c in conds:
-        groups[c] = group_metrics(per, [i for i in imgs if condition(i) == c])
+        cim = [i for i in imgs if condition(i) == c]
+        groups[c] = group_metrics(per, cim)
+        groups[c]["AP50_CI95"] = ap_interval(per, cim, a.boot)  # same block bootstrap, per condition / video
 
     op_all, examples = operating(per, rep, thr)
     op = {"overall": op_all}
@@ -515,9 +517,11 @@ def print_table(res):
 def print_one(res):
     sc = res.get("scoring", {})
     print(f"\n{res['name']} [{res['mode']}]  weights: {res['weights']}  band_top={sc.get('band_top', 0)}")
-    print(f"{'group':<10}{'frames':>7}{'people':>8}{'AP50':>8}{'AP30':>8}{'P@.25':>8}{'R@.25':>8}{'bestF1':>8}{'@conf':>7}")
+    print(f"{'group':<10}{'frames':>7}{'people':>8}{'AP50':>8}{'95% CI':>14}{'AP30':>8}{'P@.25':>8}{'R@.25':>8}{'bestF1':>8}{'@conf':>7}")
     for g, m in res["groups"].items():
-        print(f"{g:<10}{m['frames']:>7}{m['n_gt']:>8}{m['AP50']:>8.3f}{m['AP30']:>8.3f}{m[f'P@{REPORT_CONF}']:>8.3f}"
+        ci = m.get("AP50_CI95") or [None, None]
+        cis = f"{ci[0]:.2f}-{ci[1]:.2f}" if ci[0] is not None else "-"
+        print(f"{g:<10}{m['frames']:>7}{m['n_gt']:>8}{m['AP50']:>8.3f}{cis:>14}{m['AP30']:>8.3f}{m[f'P@{REPORT_CONF}']:>8.3f}"
               f"{m[f'R@{REPORT_CONF}']:>8.3f}{m['best_F1']:>8.3f}{m['best_conf']:>7.2f}")
     ci = res["groups"]["overall"].get("AP50_CI95")
     if ci and ci[0] is not None:

@@ -11,7 +11,7 @@ Work in progress. See `docs/results.md` for the latest numbers.
 
 ## System overview
 
-1. **Detection:** YOLO11s fine-tuned in stages on VisDrone, HERIDAL and SARD, then on our own 25 m footage.
+1. **Detection:** one mixed YOLO11s model (VisDrone 55% / HERIDAL 30% / SARD 15%, size-matched tiles, median person 45-60 px) trained from COCO `yolo11s.pt`. Test sets: UAV-SAR (headline: 30m45d) and Okutama-Action (40-60 px band). See `notebooks/mac_pipeline.ipynb` for how to run it.
 2. **Confirmation:** multi-frame tracking, so no manual tagging is needed.
 3. **Geotagging:** pixel to GPS from altitude, heading and camera field of view.
 4. **Drop:** centre over the survivor and release autonomously.
@@ -43,7 +43,7 @@ Datasets are **not** stored in this repo. See `docs/datasets.md` and run `data_p
 
 ## Training
 
-See `training/train_stages.sh`. Stages: VisDrone, then HERIDAL, then SARD, then own footage. Every stage is scored on one fixed test set that is never trained on.
+One mixed model, not stages: `data_prep/build_mix.py` builds the 55/30/15 mix, and the model is trained from COCO `yolo11s.pt`. It is scored on UAV-SAR (headline: 30m45d) and Okutama-Action (40-60 px band), which are never trained on. To run the Mac pipeline (check, timing, train, eval, pack) follow `notebooks/mac_pipeline.ipynb`. The old staged scripts (`training/train_stages.sh`) are kept for reference only.
 
 ## Credits
 
