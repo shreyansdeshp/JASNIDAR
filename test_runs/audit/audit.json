@@ -1,0 +1,1269 @@
+{
+ "visdrone_raw": {
+  "splits": {
+   "train": {
+    "images": 6471,
+    "image_sizes": {
+     "1400x1050": 2498,
+     "1400x788": 1299,
+     "2000x1500": 772,
+     "1360x765": 743,
+     "1916x1078": 537,
+     "1920x1080": 339,
+     "960x540": 250,
+     "1398x1048": 30,
+     "1344x756": 1,
+     "1389x1042": 1,
+     "480x360": 1
+    },
+    "people": 106396,
+    "empty_images": 787,
+    "people_per_image": 16.44,
+    "height_px": {
+     "mean": 29.2,
+     "p10": 11,
+     "p50": 24,
+     "p90": 54
+    },
+    "width_px": {
+     "mean": 16.3,
+     "p50": 13
+    },
+    "height_to_width_p50": 1.95,
+    "tiny_boxes": 22952,
+    "boxes_touching_edge": 1975,
+    "files_per_source_frame": {
+     "1": 6471
+    },
+    "label_issues": {
+     "ignored_region": 8813
+    },
+    "visdrone_occlusion": {
+     "occlusion_0": 57204,
+     "occlusion_1": 41707,
+     "occlusion_2": 7485
+    },
+    "height_p50_by_image_size": {
+     "1400x1050": {
+      "people": 34100,
+      "p50": 23,
+      "p10": 10,
+      "p90": 49
+     },
+     "1360x765": {
+      "people": 17976,
+      "p50": 28,
+      "p10": 13,
+      "p90": 56
+     },
+     "1400x788": {
+      "people": 15665,
+      "p50": 17,
+      "p10": 9,
+      "p90": 28
+     },
+     "2000x1500": {
+      "people": 14629,
+      "p50": 36,
+      "p10": 16,
+      "p90": 83
+     },
+     "1920x1080": {
+      "people": 9197,
+      "p50": 27,
+      "p10": 13,
+      "p90": 59
+     },
+     "960x540": {
+      "people": 7863,
+      "p50": 20,
+      "p10": 6,
+      "p90": 42
+     },
+     "1916x1078": {
+      "people": 5603,
+      "p50": 23,
+      "p10": 10,
+      "p90": 54
+     },
+     "1398x1048": {
+      "people": 1064,
+      "p50": 34,
+      "p10": 20,
+      "p90": 49
+     },
+     "1389x1042": {
+      "people": 289,
+      "p50": 32,
+      "p10": 20,
+      "p90": 47
+     },
+     "1344x756": {
+      "people": 9,
+      "p50": 10,
+      "p10": 7,
+      "p90": 11
+     },
+     "480x360": {
+      "people": 1,
+      "p50": 8,
+      "p10": 8,
+      "p90": 8
+     }
+    }
+   },
+   "val": {
+    "images": 548,
+    "image_sizes": {
+     "1360x765": 408,
+     "960x540": 121,
+     "1920x1080": 19
+    },
+    "people": 13969,
+    "empty_images": 17,
+    "people_per_image": 25.49,
+    "height_px": {
+     "mean": 28.3,
+     "p10": 12,
+     "p50": 25,
+     "p90": 47
+    },
+    "width_px": {
+     "mean": 13.7,
+     "p50": 12
+    },
+    "height_to_width_p50": 2.2,
+    "tiny_boxes": 3306,
+    "boxes_touching_edge": 305,
+    "files_per_source_frame": {
+     "1": 548
+    },
+    "label_issues": {
+     "ignored_region": 1378
+    },
+    "visdrone_occlusion": {
+     "occlusion_1": 6807,
+     "occlusion_0": 6337,
+     "occlusion_2": 825
+    },
+    "height_p50_by_image_size": {
+     "1360x765": {
+      "people": 10459,
+      "p50": 26,
+      "p10": 13,
+      "p90": 48
+     },
+     "960x540": {
+      "people": 2985,
+      "p50": 20,
+      "p10": 9,
+      "p90": 44
+     },
+     "1920x1080": {
+      "people": 525,
+      "p50": 29,
+      "p10": 17,
+      "p90": 49
+     }
+    },
+    "source_frames": 548,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 0,
+    "min_frame_gap_to_train": 100,
+    "sequences_shared_with_train": 24
+   }
+  },
+  "complete": true
+ },
+ "heridal_raw": {
+  "splits": {
+   "train": {
+    "images": 1546,
+    "image_sizes": {
+     "4000x3000": 1546
+    },
+    "people": 2892,
+    "empty_images": 561,
+    "people_per_image": 1.87,
+    "height_px": {
+     "mean": 64.6,
+     "p10": 39.0,
+     "p50": 60.0,
+     "p90": 94.0
+    },
+    "width_px": {
+     "mean": 64.2,
+     "p50": 60.0
+    },
+    "height_to_width_p50": 1.0,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 50,
+    "files_per_source_frame": {
+     "1": 1546
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "4000x3000": {
+      "people": 2892,
+      "p50": 60.0,
+      "p10": 39.0,
+      "p90": 94.0
+     }
+    }
+   }
+  },
+  "complete": true
+ },
+ "sard_raw": {
+  "splits": {
+   "train": {
+    "images": 4041,
+    "image_sizes": {
+     "640x640": 4041
+    },
+    "people": 5229,
+    "empty_images": 571,
+    "people_per_image": 1.29,
+    "height_px": {
+     "mean": 94.8,
+     "p10": 42.5,
+     "p50": 82.0,
+     "p90": 160.0
+    },
+    "width_px": {
+     "mean": 45.8,
+     "p50": 36.0
+    },
+    "height_to_width_p50": 2.41,
+    "tiny_boxes": 74,
+    "boxes_touching_edge": 1564,
+    "files_per_source_frame": {
+     "2": 391,
+     "4": 264,
+     "3": 439,
+     "5": 111,
+     "1": 153,
+     "6": 25,
+     "7": 4
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 5229,
+      "p50": 82.0,
+      "p10": 42.5,
+      "p90": 160.0
+     }
+    }
+   },
+   "valid": {
+    "images": 1115,
+    "image_sizes": {
+     "640x640": 1115
+    },
+    "people": 0,
+    "empty_images": 1115,
+    "people_per_image": 0.0,
+    "height_px": {
+     "mean": null,
+     "p10": null,
+     "p50": null,
+     "p90": null
+    },
+    "width_px": {
+     "mean": null,
+     "p50": null
+    },
+    "height_to_width_p50": null,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 0,
+    "files_per_source_frame": {
+     "1": 44,
+     "5": 24,
+     "2": 117,
+     "4": 71,
+     "3": 122,
+     "6": 10,
+     "7": 1
+    },
+    "label_issues": {
+     "no_label_file": 1115
+    },
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {},
+    "source_frames": 389,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 385,
+    "min_frame_gap_to_train": 1
+   },
+   "test": {
+    "images": 570,
+    "image_sizes": {
+     "640x640": 570
+    },
+    "people": 732,
+    "empty_images": 84,
+    "people_per_image": 1.28,
+    "height_px": {
+     "mean": 92.0,
+     "p10": 42.5,
+     "p50": 80.0,
+     "p90": 154.5
+    },
+    "width_px": {
+     "mean": 46.3,
+     "p50": 36.0
+    },
+    "height_to_width_p50": 2.29,
+    "tiny_boxes": 12,
+    "boxes_touching_edge": 204,
+    "files_per_source_frame": {
+     "3": 75,
+     "4": 31,
+     "2": 49,
+     "1": 23,
+     "6": 5,
+     "5": 14
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 732,
+      "p50": 80.0,
+      "p10": 42.5,
+      "p90": 154.5
+     }
+    },
+    "source_frames": 197,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 194,
+    "min_frame_gap_to_train": 1
+   }
+  },
+  "complete": true
+ },
+ "uavsar_test": {
+  "splits": {
+   "test": {
+    "images": 300,
+    "image_sizes": {
+     "1920x1080": 300
+    },
+    "people": 663,
+    "empty_images": 0,
+    "people_per_image": 2.21,
+    "height_px": {
+     "mean": 66.9,
+     "p10": 34.3,
+     "p50": 56.0,
+     "p90": 113.0
+    },
+    "width_px": {
+     "mean": 49.7,
+     "p50": 37.0
+    },
+    "height_to_width_p50": 1.46,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 14,
+    "files_per_source_frame": {
+     "1": 300
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "1920x1080": {
+      "people": 663,
+      "p50": 56.0,
+      "p10": 34.3,
+      "p90": 113.0
+     }
+    }
+   }
+  },
+  "complete": true
+ },
+ "okutama_test": {
+  "splits": {
+   "test": {
+    "images": 578,
+    "image_sizes": {
+     "3840x2160": 578
+    },
+    "people": 2827,
+    "empty_images": 99,
+    "people_per_image": 4.89,
+    "height_px": {
+     "mean": 115.2,
+     "p10": 73.0,
+     "p50": 113.0,
+     "p90": 163.0
+    },
+    "width_px": {
+     "mean": 88.3,
+     "p50": 81.0
+    },
+    "height_to_width_p50": 1.43,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 43,
+    "files_per_source_frame": {
+     "1": 578
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "3840x2160": {
+      "people": 2827,
+      "p50": 113.0,
+      "p10": 73.0,
+      "p90": 163.0
+     }
+    }
+   }
+  },
+  "complete": true
+ },
+ "visdrone": {
+  "splits": {
+   "train": {
+    "images": 1140,
+    "image_sizes": {
+     "1400x1050": 376,
+     "1400x788": 198,
+     "1360x765": 172,
+     "2000x1500": 127,
+     "1920x1080": 114,
+     "960x540": 78,
+     "1916x1078": 70,
+     "1398x1048": 4,
+     "1344x756": 1
+    },
+    "people": 21763,
+    "empty_images": 108,
+    "people_per_image": 19.09,
+    "height_px": {
+     "mean": 30.1,
+     "p10": 11.0,
+     "p50": 25.0,
+     "p90": 56.0
+    },
+    "width_px": {
+     "mean": 15.9,
+     "p50": 12.0
+    },
+    "height_to_width_p50": 2.0,
+    "tiny_boxes": 4783,
+    "boxes_touching_edge": 408,
+    "files_per_source_frame": {
+     "1": 1140
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "1400x1050": {
+      "people": 5784,
+      "p50": 23.0,
+      "p10": 11.0,
+      "p90": 49.0
+     },
+     "1360x765": {
+      "people": 4512,
+      "p50": 29.0,
+      "p10": 13.0,
+      "p90": 62.0
+     },
+     "1920x1080": {
+      "people": 3546,
+      "p50": 28.0,
+      "p10": 14.0,
+      "p90": 60.0
+     },
+     "2000x1500": {
+      "people": 2419,
+      "p50": 33.0,
+      "p10": 15.0,
+      "p90": 75.0
+     },
+     "960x540": {
+      "people": 2373,
+      "p50": 21.0,
+      "p10": 10.0,
+      "p90": 43.0
+     },
+     "1400x788": {
+      "people": 2244,
+      "p50": 15.0,
+      "p10": 8.0,
+      "p90": 26.0
+     },
+     "1916x1078": {
+      "people": 738,
+      "p50": 25.0,
+      "p10": 10.0,
+      "p90": 53.0
+     },
+     "1398x1048": {
+      "people": 138,
+      "p50": 37.0,
+      "p10": 14.0,
+      "p90": 57.0
+     },
+     "1344x756": {
+      "people": 9,
+      "p50": 10.0,
+      "p10": 7.0,
+      "p90": 11.0
+     }
+    },
+    "images_total": 6252
+   },
+   "val": {
+    "images": 548,
+    "image_sizes": {
+     "1360x765": 408,
+     "960x540": 121,
+     "1920x1080": 19
+    },
+    "people": 13969,
+    "empty_images": 17,
+    "people_per_image": 25.49,
+    "height_px": {
+     "mean": 28.3,
+     "p10": 12.0,
+     "p50": 25.0,
+     "p90": 47.0
+    },
+    "width_px": {
+     "mean": 13.7,
+     "p50": 12.0
+    },
+    "height_to_width_p50": 2.2,
+    "tiny_boxes": 3306,
+    "boxes_touching_edge": 305,
+    "files_per_source_frame": {
+     "1": 548
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "1360x765": {
+      "people": 10459,
+      "p50": 26.0,
+      "p10": 13.0,
+      "p90": 48.0
+     },
+     "960x540": {
+      "people": 2985,
+      "p50": 20.0,
+      "p10": 9.0,
+      "p90": 44.0
+     },
+     "1920x1080": {
+      "people": 525,
+      "p50": 29.0,
+      "p10": 17.0,
+      "p90": 49.0
+     }
+    },
+    "source_frames": 548,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 0,
+    "min_frame_gap_to_train": 100,
+    "sequences_shared_with_train": 24,
+    "images_total": 548
+   }
+  },
+  "sampled_per_split": 1000,
+  "complete": true
+ },
+ "visdrone_tiled": {
+  "splits": {
+   "train": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1473,
+     "640x540": 27
+    },
+    "people": 10706,
+    "empty_images": 75,
+    "people_per_image": 7.14,
+    "height_px": {
+     "mean": 30.5,
+     "p10": 12.0,
+     "p50": 25.0,
+     "p90": 55.0
+    },
+    "width_px": {
+     "mean": 17.0,
+     "p50": 13.0
+    },
+    "height_to_width_p50": 1.91,
+    "tiny_boxes": 1705,
+    "boxes_touching_edge": 763,
+    "files_per_source_frame": {
+     "1": 1500
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 10132,
+      "p50": 25.0,
+      "p10": 12.0,
+      "p90": 56.0
+     },
+     "640x540": {
+      "people": 574,
+      "p50": 25.0,
+      "p10": 13.0,
+      "p90": 47.0
+     }
+    },
+    "images_total": 27795
+   },
+   "val": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1366,
+     "640x540": 134
+    },
+    "people": 18759,
+    "empty_images": 20,
+    "people_per_image": 12.51,
+    "height_px": {
+     "mean": 29.4,
+     "p10": 13.0,
+     "p50": 27.0,
+     "p90": 47.0
+    },
+    "width_px": {
+     "mean": 14.0,
+     "p50": 12.0
+    },
+    "height_to_width_p50": 2.21,
+    "tiny_boxes": 3634,
+    "boxes_touching_edge": 1066,
+    "files_per_source_frame": {
+     "1": 1500
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 16305,
+      "p50": 27.0,
+      "p10": 15.0,
+      "p90": 47.0
+     },
+     "640x540": {
+      "people": 2454,
+      "p50": 20.0,
+      "p10": 9.0,
+      "p90": 45.0
+     }
+    },
+    "source_frames": 530,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 0,
+    "min_frame_gap_to_train": 100,
+    "sequences_shared_with_train": 24,
+    "images_total": 2546
+   }
+  },
+  "sampled_per_split": 1500,
+  "complete": true
+ },
+ "heridal": {
+  "splits": {
+   "train": {
+    "images": 1000,
+    "image_sizes": {
+     "640x640": 1000
+    },
+    "people": 1210,
+    "empty_images": 91,
+    "people_per_image": 1.21,
+    "height_px": {
+     "mean": 63.2,
+     "p10": 36.0,
+     "p50": 58.0,
+     "p90": 93.0
+    },
+    "width_px": {
+     "mean": 62.2,
+     "p50": 59.0
+    },
+    "height_to_width_p50": 1.01,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 270,
+    "files_per_source_frame": {
+     "3": 67,
+     "1": 281,
+     "2": 132,
+     "4": 13,
+     "5": 10,
+     "7": 6,
+     "11": 2,
+     "6": 4,
+     "9": 2,
+     "8": 3,
+     "10": 1,
+     "12": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 1210,
+      "p50": 58.0,
+      "p10": 36.0,
+      "p90": 93.0
+     }
+    },
+    "images_total": 3698
+   },
+   "val": {
+    "images": 372,
+    "image_sizes": {
+     "640x640": 372
+    },
+    "people": 480,
+    "empty_images": 29,
+    "people_per_image": 1.29,
+    "height_px": {
+     "mean": 63.0,
+     "p10": 36.0,
+     "p50": 59.0,
+     "p90": 88.0
+    },
+    "width_px": {
+     "mean": 63.1,
+     "p50": 58.0
+    },
+    "height_to_width_p50": 1.0,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 109,
+    "files_per_source_frame": {
+     "4": 12,
+     "2": 19,
+     "1": 23,
+     "5": 4,
+     "3": 19,
+     "6": 3,
+     "7": 4,
+     "9": 1,
+     "19": 1,
+     "8": 2,
+     "14": 1,
+     "13": 3,
+     "20": 1,
+     "23": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 480,
+      "p50": 59.0,
+      "p10": 36.0,
+      "p90": 88.0
+     }
+    },
+    "source_frames": 94,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 91,
+    "min_frame_gap_to_train": 1,
+    "images_total": 372
+   }
+  },
+  "sampled_per_split": 1000,
+  "complete": true
+ },
+ "heridal_val15": {
+  "splits": {
+   "train": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1500
+    },
+    "people": 1832,
+    "empty_images": 132,
+    "people_per_image": 1.22,
+    "height_px": {
+     "mean": 62.9,
+     "p10": 36.0,
+     "p50": 58.0,
+     "p90": 93.0
+    },
+    "width_px": {
+     "mean": 62.1,
+     "p50": 59.0
+    },
+    "height_to_width_p50": 1.0,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 396,
+    "files_per_source_frame": {
+     "3": 82,
+     "1": 284,
+     "2": 166,
+     "4": 50,
+     "6": 9,
+     "5": 18,
+     "8": 6,
+     "9": 5,
+     "10": 5,
+     "12": 4,
+     "11": 2,
+     "7": 4,
+     "13": 3,
+     "14": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 1832,
+      "p50": 58.0,
+      "p10": 36.0,
+      "p90": 93.0
+     }
+    },
+    "images_total": 3434
+   },
+   "val": {
+    "images": 636,
+    "image_sizes": {
+     "640x640": 636
+    },
+    "people": 805,
+    "empty_images": 49,
+    "people_per_image": 1.27,
+    "height_px": {
+     "mean": 61.8,
+     "p10": 36.0,
+     "p50": 57.0,
+     "p90": 92.0
+    },
+    "width_px": {
+     "mean": 61.8,
+     "p50": 58.0
+    },
+    "height_to_width_p50": 1.01,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 200,
+    "files_per_source_frame": {
+     "4": 18,
+     "6": 9,
+     "2": 29,
+     "1": 32,
+     "5": 12,
+     "3": 28,
+     "7": 8,
+     "8": 3,
+     "9": 1,
+     "11": 1,
+     "19": 1,
+     "14": 2,
+     "13": 3,
+     "25": 1,
+     "22": 1,
+     "20": 1,
+     "23": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 805,
+      "p50": 57.0,
+      "p10": 36.0,
+      "p90": 92.0
+     }
+    },
+    "source_frames": 151,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 147,
+    "min_frame_gap_to_train": 1,
+    "images_total": 636
+   }
+  },
+  "sampled_per_split": 1500,
+  "complete": true
+ },
+ "sard": {
+  "splits": {
+   "train": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1500
+    },
+    "people": 1984,
+    "empty_images": 206,
+    "people_per_image": 1.32,
+    "height_px": {
+     "mean": 95.9,
+     "p10": 44.0,
+     "p50": 83.5,
+     "p90": 162.0
+    },
+    "width_px": {
+     "mean": 45.6,
+     "p50": 35.0
+    },
+    "height_to_width_p50": 2.5,
+    "tiny_boxes": 30,
+    "boxes_touching_edge": 608,
+    "files_per_source_frame": {
+     "2": 308,
+     "3": 89,
+     "1": 553,
+     "4": 16
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 1984,
+      "p50": 83.5,
+      "p10": 44.0,
+      "p90": 162.0
+     }
+    },
+    "images_total": 4041
+   },
+   "val": {
+    "images": 570,
+    "image_sizes": {
+     "640x640": 570
+    },
+    "people": 732,
+    "empty_images": 84,
+    "people_per_image": 1.28,
+    "height_px": {
+     "mean": 92.0,
+     "p10": 42.5,
+     "p50": 80.0,
+     "p90": 154.5
+    },
+    "width_px": {
+     "mean": 46.3,
+     "p50": 36.0
+    },
+    "height_to_width_p50": 2.29,
+    "tiny_boxes": 12,
+    "boxes_touching_edge": 204,
+    "files_per_source_frame": {
+     "3": 75,
+     "4": 31,
+     "2": 49,
+     "1": 23,
+     "6": 5,
+     "5": 14
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 732,
+      "p50": 80.0,
+      "p10": 42.5,
+      "p90": 154.5
+     }
+    },
+    "source_frames": 197,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 194,
+    "min_frame_gap_to_train": 1,
+    "images_total": 570
+   }
+  },
+  "sampled_per_split": 1500,
+  "complete": true
+ },
+ "visdrone_tiled_v2": {
+  "splits": {
+   "train": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1500
+    },
+    "people": 4449,
+    "empty_images": 461,
+    "people_per_image": 2.97,
+    "height_px": {
+     "mean": 53.8,
+     "p10": 22.0,
+     "p50": 46.0,
+     "p90": 94.0
+    },
+    "width_px": {
+     "mean": 29.6,
+     "p50": 24.0
+    },
+    "height_to_width_p50": 1.95,
+    "tiny_boxes": 2,
+    "boxes_touching_edge": 374,
+    "files_per_source_frame": {
+     "1": 1500
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 4449,
+      "p50": 46.0,
+      "p10": 22.0,
+      "p90": 94.0
+     }
+    },
+    "images_total": 57347
+   },
+   "val": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1500
+    },
+    "people": 6456,
+    "empty_images": 393,
+    "people_per_image": 4.3,
+    "height_px": {
+     "mean": 53.6,
+     "p10": 24.0,
+     "p50": 47.9,
+     "p90": 87.2
+    },
+    "width_px": {
+     "mean": 26.2,
+     "p50": 22.2
+    },
+    "height_to_width_p50": 2.19,
+    "tiny_boxes": 1,
+    "boxes_touching_edge": 512,
+    "files_per_source_frame": {
+     "1": 1500
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 6456,
+      "p50": 47.9,
+      "p10": 24.0,
+      "p90": 87.2
+     }
+    },
+    "source_frames": 530,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 0,
+    "min_frame_gap_to_train": 100,
+    "sequences_shared_with_train": 24,
+    "images_total": 5742
+   }
+  },
+  "sampled_per_split": 1500,
+  "complete": true
+ },
+ "heridal_v2": {
+  "splits": {
+   "train": {
+    "images": 1500,
+    "image_sizes": {
+     "640x640": 1500
+    },
+    "people": 1054,
+    "empty_images": 699,
+    "people_per_image": 0.7,
+    "height_px": {
+     "mean": 63.8,
+     "p10": 38.0,
+     "p50": 59.0,
+     "p90": 93.0
+    },
+    "width_px": {
+     "mean": 63.7,
+     "p50": 60.0
+    },
+    "height_to_width_p50": 0.98,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 133,
+    "files_per_source_frame": {
+     "3": 52,
+     "2": 197,
+     "1": 508,
+     "4": 24,
+     "5": 14,
+     "6": 12,
+     "7": 9,
+     "8": 4,
+     "9": 5,
+     "13": 3,
+     "14": 1,
+     "11": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 1054,
+      "p50": 59.0,
+      "p10": 38.0,
+      "p90": 93.0
+     }
+    },
+    "images_total": 5472
+   },
+   "val": {
+    "images": 699,
+    "image_sizes": {
+     "640x640": 699
+    },
+    "people": 495,
+    "empty_images": 295,
+    "people_per_image": 0.71,
+    "height_px": {
+     "mean": 64.4,
+     "p10": 43.0,
+     "p50": 60.0,
+     "p90": 87.0
+    },
+    "width_px": {
+     "mean": 63.6,
+     "p50": 58.0
+    },
+    "height_to_width_p50": 1.04,
+    "tiny_boxes": 0,
+    "boxes_touching_edge": 61,
+    "files_per_source_frame": {
+     "6": 17,
+     "7": 6,
+     "8": 6,
+     "1": 26,
+     "2": 66,
+     "4": 10,
+     "3": 20,
+     "9": 10,
+     "5": 6,
+     "14": 1,
+     "11": 1,
+     "15": 2,
+     "19": 2,
+     "18": 2
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x640": {
+      "people": 495,
+      "p50": 60.0,
+      "p10": 43.0,
+      "p90": 87.0
+     }
+    },
+    "source_frames": 175,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 31,
+    "min_frame_gap_to_train": 1,
+    "frame_block_size": 20,
+    "shared_frame_blocks_with_train": 0,
+    "images_total": 699
+   }
+  },
+  "sampled_per_split": 1500,
+  "complete": true
+ },
+ "sard_fixed": {
+  "splits": {
+   "train": {
+    "images": 4143,
+    "image_sizes": {
+     "640x360": 4143
+    },
+    "people": 5385,
+    "empty_images": 587,
+    "people_per_image": 1.3,
+    "height_px": {
+     "mean": 52.4,
+     "p10": 23.9,
+     "p50": 45.0,
+     "p90": 88.3
+    },
+    "width_px": {
+     "mean": 45.7,
+     "p50": 35.0
+    },
+    "height_to_width_p50": 1.34,
+    "tiny_boxes": 124,
+    "boxes_touching_edge": 1596,
+    "files_per_source_frame": {
+     "3": 471,
+     "2": 411,
+     "4": 265,
+     "5": 109,
+     "1": 150,
+     "6": 22,
+     "7": 3
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x360": {
+      "people": 5385,
+      "p50": 45.0,
+      "p10": 23.9,
+      "p90": 88.3
+     }
+    }
+   },
+   "val": {
+    "images": 468,
+    "image_sizes": {
+     "640x360": 468
+    },
+    "people": 576,
+    "empty_images": 68,
+    "people_per_image": 1.23,
+    "height_px": {
+     "mean": 60.4,
+     "p10": 25.0,
+     "p50": 61.0,
+     "p90": 95.9
+    },
+    "width_px": {
+     "mean": 47.2,
+     "p50": 40.0
+    },
+    "height_to_width_p50": 1.37,
+    "tiny_boxes": 13,
+    "boxes_touching_edge": 222,
+    "files_per_source_frame": {
+     "2": 29,
+     "3": 43,
+     "1": 26,
+     "4": 30,
+     "5": 16,
+     "6": 8,
+     "7": 1
+    },
+    "label_issues": {},
+    "visdrone_occlusion": {},
+    "height_p50_by_image_size": {
+     "640x360": {
+      "people": 576,
+      "p50": 61.0,
+      "p10": 25.0,
+      "p90": 95.9
+     }
+    },
+    "source_frames": 153,
+    "same_source_in_train": 0,
+    "near_copy_in_train": 10,
+    "min_frame_gap_to_train": 1,
+    "frame_block_size": 50,
+    "shared_frame_blocks_with_train": 0
+   }
+  },
+  "complete": true
+ }
+}
