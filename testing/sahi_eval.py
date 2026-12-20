@@ -381,10 +381,53 @@ def size_band_frames(gt, width, band, band_top=0.0):
     return kept
 
 
+def excluded_videos(a):
+    """{video: reason} from --exclude-videos and --exclude-file (lines "name  # reason")."""
+    out = {}
+    path = getattr(a, "exclude_file", None)
+    if path:
+        for line in Path(path).read_text(encoding="utf-8").splitlines():
+            name, _, reason = line.partition("#")
+            if name.strip():
+                out[name.strip()] = reason.strip() or f"listed in {Path(path).name}"
+    for name in getattr(a, "exclude_videos", None) or []:
+        out.setdefault(name, "--exclude-videos")
+    return out
+
+
+def match_frames(gt, frames):
+    """Saved detections keyed like the labels, matched by image file name: a .dets.json made on another
+    machine (other path separators or folders) still scores."""
+    by_name = {Path(k.replace("\\", "/")).name: v for k, v in frames.items()}
+    found = {img: by_name[Path(img).name] for img in gt if Path(img).name in by_name}
+    if gt and not found:
+        raise SystemExit("no saved detection matches any image of the test set (wrong --data-dir?)")
+    if len(found) < len(gt):
+        print(f"WARNING: {len(gt) - len(found)} of {len(gt)} frames have no saved detections", flush=True)
+    return found
+
+
 def score(gt, frames, a, info):
     """info: name, mode, weights, settings (from the run or the saved file). Returns the result dict.
     With --size-band the main result covers only the frames inside the band; the whole set is kept under
-    result["full_set"] and the band bookkeeping under result["size_band"]."""
+    result["full_set"] and the band bookkeeping under result["size_band"].
+    Excluded videos are removed from the labels and the detections before anything is computed."""
+    excl = excluded_videos(a)
+    if excl:
+        present = {condition(i) for i in gt}
+        for name in sorted(set(excl) - present):
+            print(f"WARNING: excluded video {name} is not in this test set", flush=True)
+        gt = {i: g for i, g in gt.items() if condition(i) not in excl}
+        if not gt:
+            raise SystemExit("every video is excluded")
+    frames = match_frames(gt, frames)
+    res, per, examples, thr = score_band(gt, frames, a, info)
+    if excl:
+        res["excluded_videos"] = {n: r for n, r in excl.items() if n in present}
+    return res, per, examples, thr
+
+
+def score_band(gt, frames, a, info):
     band = getattr(a, "size_band", None)
     if not band:
         return score_core(gt, frames, a, info)
@@ -498,6 +541,8 @@ def save_crops(examples, per, thr, path: Path, kind: str, n: int, cols: int = 6,
 
 # ---------- output ----------
 def print_table(res):
+    for name, reason in res.get("excluded_videos", {}).items():
+        print(f"EXCLUDED video {name}: {reason}")
     sb = res.get("size_band")
     if sb and sb["frames_kept"] == 0:
         print(f"\n#### NO FRAMES in the {sb['min_px']:g}-{sb['max_px']:g} px band: the table below is the FULL set")
@@ -594,6 +639,10 @@ def build_parser():
                     help="score only frames whose median labelled person height (px, scaled to --band-ref-width) is "
                          "in [MIN, MAX] with at least 2 people; the full set is reported alongside. Labels only, "
                          "never model output")
+    ap.add_argument("--exclude-videos", nargs="+", metavar="V", default=None,
+                    help="video names (as in the group column) to leave out of labels and detections")
+    ap.add_argument("--exclude-file", type=Path, default=None,
+                    help='list of videos to leave out, one per line, "name  # reason"; outputs get an _excl suffix')
     ap.add_argument("--boot", type=int, default=500, help="bootstrap resamples for the AP50 interval")
     ap.add_argument("--crops", type=int, default=0, help="write grids of the N worst false alarms and misses")
     ap.add_argument("--out", type=Path, default=ROOT / "testing" / "results")
@@ -619,6 +668,8 @@ def main():
         stem += f"_band{a.band_top:g}"
     if a.size_band:
         stem += f"_size{a.size_band[0]:g}-{a.size_band[1]:g}"
+    if a.exclude_videos or a.exclude_file:
+        stem += "_excl"
     res, per, examples, thr = score(gt, frames, a, info)
     print_table(res)
     a.out.mkdir(parents=True, exist_ok=True)

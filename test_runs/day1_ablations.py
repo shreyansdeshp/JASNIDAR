@@ -123,6 +123,10 @@ def main():
                          "every setting. Saved detections are re-used, so changing only the band never re-runs a model")
     ap.add_argument("--band-ref-width", type=int, default=1920,
                     help="frame width the labelled heights are scaled to for --size-band (default 1920)")
+    ap.add_argument("--exclude-videos", nargs="+", metavar="V",
+                    help="videos removed from labels and saved detections before scoring")
+    ap.add_argument("--exclude-file", help='list of videos to leave out ("name  # reason" per line); outputs get '
+                    "an _excl suffix, saved detections are re-used")
     ap.add_argument("--out", type=Path, help="output folder (default test_runs/day1)")
     a = ap.parse_args()
     global OUT
@@ -137,6 +141,13 @@ def main():
         common += ["--device", a.device]
     if a.size_band:
         common += ["--size-band", str(a.size_band[0]), str(a.size_band[1]), "--band-ref-width", str(a.band_ref_width)]
+    if a.exclude_videos:
+        common += ["--exclude-videos", *a.exclude_videos]
+    if a.exclude_file:
+        common += ["--exclude-file", a.exclude_file]
+    suf = f"_size{a.size_band[0]:g}-{a.size_band[1]:g}" if a.size_band else ""
+    if a.exclude_videos or a.exclude_file:
+        suf += "_excl"
     overrides = dict(w.split("=", 1) for w in a.weights)
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -147,7 +158,9 @@ def main():
     summary, lines, conds = [], [], None
     for model in a.models:
         weights = resolve_weights(model, overrides)
-        if weights is None or (model != "coco" and not weights.exists()):
+        have_weights = weights is not None and (model == "coco" or weights.exists())
+        # saved detections are enough to re-score: the weights are only needed for settings not run yet
+        if not have_weights and not all((OUT / f"{model}__{s}.dets.json").exists() for s in a.settings):
             print(f"no weights for {model}, skipping (pass --weights {model}=<path>)")
             continue
         for setting in a.settings:
@@ -167,7 +180,6 @@ def main():
             args.band_top = 0.33
             band = sahi_eval.score(gt, frames, args, info)[0]
             sahi_eval.print_table(full)
-            suf = f"_size{a.size_band[0]:g}-{a.size_band[1]:g}" if a.size_band else ""
             (OUT / f"{tag}{suf}.json").write_text(json.dumps(full, indent=2))
             (OUT / f"{tag}_band0.33{suf}.json").write_text(json.dumps(band, indent=2))
             if a.crops and setting == "sahi640":
@@ -176,11 +188,11 @@ def main():
             summary.append({"model": model, "setting": setting, "full": full, "lower_band": band})
             conds = conds or [c for c in full["groups"] if c != "overall"]
             lines.append(row(model, setting, full, band, conds))
-            write_summary(lines, summary, conds, full["scoring"], a.size_band)
-    print(f"\nsaved {OUT / ('summary' + (f'_size{a.size_band[0]:g}-{a.size_band[1]:g}' if a.size_band else '') + '.md')}")
+            write_summary(lines, summary, conds, full["scoring"], a.size_band, suf)
+    print(f"\nsaved {OUT / f'summary{suf}.md'}")
 
 
-def write_summary(lines, summary, conds, scoring, size_band=None):
+def write_summary(lines, summary, conds, scoring, size_band=None, suf=""):
     filt = ("| AP50 full set [95% CI] | frames kept " if size_band else "")
     head = ("| model | setting | AP50 [95% CI] " + filt + "| AP50 lower 2/3 | AP30 | thr | P | R | hit R | ms/frame | "
             + " | ".join(f"AP50 {c} [95% CI]" for c in conds) + " | " + " | ".join(f"R {c}" for c in conds)
@@ -197,7 +209,10 @@ def write_summary(lines, summary, conds, scoring, size_band=None):
                 "Per-video AP50 and R are on the filtered frames; frames kept per video are in each <tag>.json "
                 "under size_band.kept_per_video. A row with '0 frames in band' has no frame in the band at that "
                 "resolution (at the reference width): every other column of that row is the full set.\n\n") + note
-    suf = f"_size{size_band[0]:g}-{size_band[1]:g}" if size_band else ""
+    excluded = summary[-1]["full"].get("excluded_videos")
+    if excluded:
+        note = ("EXCLUDED videos (removed from labels and detections): "
+                + "; ".join(f"{n} ({r})" for n, r in excluded.items()) + ".\n\n") + note
     (OUT / f"summary{suf}.md").write_text(note + "\n".join([head, "|" + "---|" * (head.count("|") - 1)] + lines) + "\n")
     (OUT / f"summary{suf}.json").write_text(json.dumps(summary, indent=2))
 

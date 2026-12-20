@@ -119,6 +119,67 @@ never repeated to reach the exact 55/30/15. `--max-per-source 12` would give HER
 14,826, but the default of 8 was kept. Val excludes the 124 near-copy tiles in `data_prep/val_exclude.txt` (41 source
 frames). Okutama frames kept by `--size-band 40 60` (labelled heights scaled to 1920 px wide): 193 of 578; at 30-80: 394.
 
+## Okutama label check (21 Dec)
+
+**Summary: 4 of the 10 test videos have labels attached to the wrong video frames. This is our conversion fault, not
+an Okutama labelling fault.** `data_prep/okutama_to_yolo.py` counts the frames OpenCV decodes; in some videos OpenCV
+returns fewer frames than the container holds, so the count falls behind the label frame numbers. It has not been fixed
+and `datasets/okutama_test` has not been rebuilt.
+
+### Shift check on the test frames (Jaanya; 40 frames per video, labels against detections)
+
+`best_k` is a shift in **sampled** frames (1 per second). The script is not in the repo.
+
+| video | hit@0 | dx (box widths) | dy (box heights) | spread (widths) | best_k | hit@best_k |
+|---|---|---|---|---|---|---|
+| 1.1.8 | 0.68 | 0.03 | 0.03 | 0.11 | 0 | 0.68 |
+| 2.2.3 | 0.88 | 0.01 | 0.02 | 0.07 | 0 | 0.88 |
+| 2.1.8 | 0.01 | 0.89 | -0.09 | 2.07 | 1 | 0.02 |
+| 2.2.1 | 0.05 | 0.21 | -0.27 | 0.74 | 0 | 0.05 |
+| 1.2.10 | 0.22 | -0.00 | 0.06 | 0.79 | 1 | 0.36 |
+| 2.2.10 | 0.25 | 0.06 | -0.01 | 0.59 | 1 | 0.36 |
+
+Overlays for 2.1.8 and 2.2.1 showed the detections on the people and the labels beside them, including people sitting
+still. A constant shift, a scale-plus-shift fit and a per-frame shift were tried on the sampled frames; none fixed it.
+
+**Decision: 2.1.8 and 2.2.1 are invalid for scoring** (`data_prep/okutama_invalid_videos.txt`).
+
+### Follow-up: the shift is below one second
+
+The check above could only move labels in whole seconds. Moving them in **video** frames (29.97 fps) against the raw
+annotation files fits all four bad videos. Hit = share of labelled people with a detection (score >= 0.25) centred in
+the box, `res1920` saved detections, all sampled frames.
+
+| video | frames missing from the decode | hit at 0 | best shift (video frames) | hit at best shift |
+|---|---|---|---|---|
+| 1.1.8 | 0 | 0.76 | 2 | 0.76 |
+| 1.1.9 | 0 | 0.73 | 0 | 0.73 |
+| 1.2.1 | 0 | 0.90 | 0 | 0.90 |
+| 1.2.10 | 20 | 0.52 | +20 | 0.97 |
+| 1.2.3 | 2 | 0.80 | +2 | 0.88 |
+| 2.1.8 | 14 | 0.08 | +14 | 0.81 |
+| 2.1.9 | 0 | 0.83 | 0 | 0.83 |
+| 2.2.1 | 21 | 0.10 | +20 | 0.86 |
+| 2.2.10 | 18 | 0.43 | +19 | 0.88 |
+| 2.2.3 | 0 | 0.97 | 0 | 0.97 |
+
+The best shift matches the missing-frame count to within one frame. Frames drawn with the shifted raw boxes (2.1.8 and
+2.2.1) put the boxes on the people.
+
+What this means:
+- 2.1.8 and 2.2.1 look recoverable by fixing the frame numbering. They stay excluded until the test set is rebuilt.
+- **1.2.10 and 2.2.10 have the same fault and are still counted as valid.** They hold 1,010 of the 2,446 people in the
+  8-video set. Their near-zero AP50 is largely label misalignment; it must not be read as a dense-crowd result.
+- The other six videos are aligned (1.2.3 is 2 frames, 0.07 s, late).
+
+### Other label faults
+
+- Some people carry two boxes under two track ids in Okutama's own files (2.1.9, video frame 360, ids 16 and 17). The
+  converter removes repeats only within one id. 131 of 2,827 test boxes (5%) overlap another at IoU >= 0.7; some of these
+  may be real overlaps between two people. A second box on one person counts as a miss.
+- Visual spot check: 3 frames from each of the 8 videos counted as valid. 1.2.10 and 2.2.10 showed offset boxes, the
+  other six did not. This is a spot check, not a review of every frame.
+
 ## Commands to rebuild the training data
 
 ```bash

@@ -290,13 +290,19 @@ def stage_eval(a):
     # Headline = person-size band 40-60 px (the size the model was trained on and our drone should see);
     # 30-80 px is run next to it as a robustness check. Both write into the SAME folder, so the second run
     # re-uses the saved detections and only re-scores (the band picks frames from labels, never from detections).
-    oku_base = ["--settings", "res2560", "res1920", "res1280", "--val-max-frame", "12"]
+    oku_base = ["--settings", "plain1920", "res2560", "res1920", "res1280", "--val-max-frame", "12"]
+    # Headline = valid videos only; the all-videos run next to it re-uses the same saved detections.
+    valid = ["--exclude-file", "data_prep/okutama_invalid_videos.txt"]
     out_uav = f"test_runs/mac_{a.name}_uavsar"
     out_oku = f"test_runs/mac_{a.name}_okutama"
     jobs = [("uavsar", a.uavsar, [], out_uav)]
     if has_band:
-        jobs += [("okutama band 40-60 (headline)", a.okutama, oku_base + ["--size-band", "40", "60"], out_oku),
-                 ("okutama band 30-80 (robustness)", a.okutama, oku_base + ["--size-band", "30", "80"], out_oku)]
+        jobs += [("okutama band 40-60, valid videos (headline)", a.okutama,
+                  oku_base + ["--size-band", "40", "60"] + valid, out_oku),
+                 ("okutama band 40-60, all videos", a.okutama, oku_base + ["--size-band", "40", "60"], out_oku),
+                 ("okutama band 30-80, valid videos (robustness)", a.okutama,
+                  oku_base + ["--size-band", "30", "80"] + valid, out_oku),
+                 ("okutama band 30-80, all videos", a.okutama, oku_base + ["--size-band", "30", "80"], out_oku)]
     else:
         jobs += [("okutama (no size band yet)", a.okutama, oku_base, out_oku)]
     for tag, folder, extra, out in jobs:

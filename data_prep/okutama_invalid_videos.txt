@@ -1,0 +1,4 @@
+# Okutama videos excluded from scoring. The single source of the valid/invalid split
+# (--exclude-file). One video per line, then "# reason". See docs/dataset_audit.md, "Okutama label check".
+2.1.8  # 2026-12-21: labels do not sit on the people in datasets/okutama_test (hit 0.01 in the 40-frame shift check)
+2.2.1  # 2026-12-21: labels do not sit on the people in datasets/okutama_test (hit 0.05 in the 40-frame shift check)
